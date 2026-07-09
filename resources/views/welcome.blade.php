@@ -471,11 +471,12 @@
 
                     // Prefer back camera if available
                     let cameraId = devices[0].id;
-                    const backCamera = devices.find(device => 
-                        device.label.toLowerCase().includes('back') || 
-                        device.label.toLowerCase().includes('belakang') || 
-                        device.label.toLowerCase().includes('environment')
-                    );
+                    const backCamera = devices.find(device => {
+                        const label = (device.label || '').toLowerCase();
+                        return label.includes('back') || 
+                               label.includes('belakang') || 
+                               label.includes('environment');
+                    });
                     
                     if (backCamera) {
                         cameraId = backCamera.id;
@@ -497,7 +498,7 @@
 
         // Start scanner with specific camera ID
         function startScanningWithId(cameraId) {
-            const feedback = document.getElementById('scanner-feedback');
+            const feedback = document.getElementById('scanner-feedback-modal');
             
             if (html5QrCode) {
                 html5QrCode.stop().then(() => {
@@ -506,13 +507,13 @@
                     launchScanner(cameraId);
                 });
             } else {
-                html5QrCode = new Html5Qrcode("reader");
+                html5QrCode = new Html5Qrcode("reader-modal");
                 launchScanner(cameraId);
             }
         }
 
         function launchScanner(cameraId) {
-            const feedback = document.getElementById('scanner-feedback');
+            const feedback = document.getElementById('scanner-feedback-modal');
             isScanning = true;
 
             html5QrCode.start(
@@ -548,8 +549,8 @@
         }
 
         // Switch camera handler
-        function switchCamera() {
-            const cameraSelect = document.getElementById('camera-select');
+        function switchCameraModal() {
+            const cameraSelect = document.getElementById('camera-select-modal');
             if (cameraSelect.value && isScanning) {
                 startScanningWithId(cameraSelect.value);
             }
@@ -557,21 +558,13 @@
 
         // Stop scanning helper
         function stopScanning() {
-            const scannerContainer = document.getElementById('scanner-container');
-            const btnText = document.getElementById('scanner-btn-text');
-            const btnToggle = document.getElementById('btn-toggle-scanner');
-            const feedback = document.getElementById('scanner-feedback');
+            const feedback = document.getElementById('scanner-feedback-modal');
 
             isScanning = false;
-            btnToggle.classList.replace('text-rose-400', 'text-primary-400');
-            btnToggle.classList.replace('bg-rose-500/5', 'bg-primary-500/5');
-            btnToggle.classList.replace('border-rose-500/20', 'border-primary-500/20');
-            btnText.innerText = "Aktifkan Kamera Scanner";
-            scannerContainer.classList.add('hidden');
 
             if (html5QrCode) {
                 html5QrCode.stop().then(() => {
-                    feedback.innerText = "Kamera dimatikan.";
+                    if (feedback) feedback.innerText = "Kamera dimatikan.";
                 }).catch(err => {
                     console.error("Failed to stop scanner:", err);
                 });
@@ -613,14 +606,17 @@
                     window.location.href = `/menu/${identifier}`;
                 }
             } else {
-                document.getElementById('scanner-feedback').innerHTML = `<span class="text-rose-400 font-semibold"><i class="fa-solid fa-circle-xmark"></i> QR Code bukan merupakan menu cafe yang valid.</span>`;
+                const feedback = document.getElementById('scanner-feedback-modal');
+                if (feedback) {
+                    feedback.innerHTML = `<span class="text-rose-400 font-semibold"><i class="fa-solid fa-circle-xmark"></i> QR Code bukan merupakan menu cafe yang valid.</span>`;
+                }
             }
         }
 
         // Handle manual text input
-        function handleManualCode() {
-            const input = document.getElementById('table-code');
-            const error = document.getElementById('manual-error');
+        function handleManualCodeModal() {
+            const input = document.getElementById('table-code-modal');
+            const error = document.getElementById('manual-error-modal');
             let text = input.value.trim();
             let identifier = "";
 

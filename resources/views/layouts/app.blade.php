@@ -307,11 +307,12 @@
 
                     // Prefer environment/back camera if possible
                     let cameraId = devices[0].id;
-                    const backCamera = devices.find(d => 
-                        d.label.toLowerCase().includes('back') || 
-                        d.label.toLowerCase().includes('belakang') || 
-                        d.label.toLowerCase().includes('environment')
-                    );
+                    const backCamera = devices.find(d => {
+                        const label = (d.label || '').toLowerCase();
+                        return label.includes('back') || 
+                               label.includes('belakang') || 
+                               label.includes('environment');
+                    });
                     if (backCamera) {
                         cameraId = backCamera.id;
                         cameraSelect.value = cameraId;
