@@ -99,7 +99,6 @@ class DashboardController extends Controller
 
         return redirect()->route('dashboard')->with('success', 'Pesanan berhasil diselesaikan!');
     }
-
     public function checkNewOrders()
     {
         $cafe = Auth::user()->cafe;
